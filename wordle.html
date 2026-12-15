@@ -192,6 +192,8 @@ dialog div{display:flex;justify-content:flex-end;gap:8px}
 .learn-complete button{margin:3px}
 @media(prefers-reduced-motion:reduce){.gateway-choice,.translation,.translation[aria-pressed="true"] .translation-text{transition:none;animation:none}.gateway-choice:hover,.gateway-choice:active{transform:none}}
 </style>
+
+<style>.offline-download[hidden]{display:none!important}.offline-download{margin:20px auto 4px;text-align:center;width:100%;max-width:360px}.offline-download-btn{display:block;width:100%;padding:12px 8px;border:1px solid #777784;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:none}.offline-download small{display:block;margin-top:6px;font-size:12px;opacity:.75}.offline-download-status{font-size:12px;margin:4px 0;min-height:0}.offline-download-status:empty{display:none}</style>
 </head>
 <body>
 <main>
@@ -206,6 +208,7 @@ dialog div{display:flex;justify-content:flex-end;gap:8px}
         학습
       </button>
     </div>
+    <div class="offline-download" hidden><button type="button" class="offline-download-btn">↓ 오프라인용 HTML 다운로드</button><small>다운로드한 파일은 인터넷 없이 열 수 있어요.</small><p class="offline-download-status" role="status"></p></div>
   </section>
   <div class="sound-tools" id="soundTools" role="group" aria-label="화면 이동 및 효과음 조절" hidden>
     <button id="gatewayBack" type="button" hidden>← 대문</button>
@@ -365,7 +368,7 @@ const MINI_APP_INFO = {
   subject: "영어", grade: ["3", "4", "5", "6"], topic: "초등 영어 어휘",
   activityType: "철자 추리", lessonPhase: ["도입", "전개", "정리"],
   description: "워들로 영어 낱말을 추리하고, 영단어 카드로 뜻과 발음을 익히는 미니앱",
-  version: "2.1.1", storageKey: "miniapps.englishWordPuzzle.v1"
+  version: "2.1.2", storageKey: "miniapps.englishWordPuzzle.v1"
 };
 
 const WORDS = [
@@ -2007,5 +2010,7 @@ function initApp() {
 
 initApp();
 </script>
+
+<script>(()=>{if(!/^https?:$/.test(location.protocol))return;document.querySelectorAll('.offline-download').forEach(panel=>{panel.hidden=false;const button=panel.querySelector('button'),status=panel.querySelector('[role=status]');button.addEventListener('click',async()=>{button.disabled=true;status.textContent='파일 준비 중…';try{const url=new URL(location.href);url.hash='';const response=await fetch(url.href,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);const source=await response.text();if(!/<!doctype html>/i.test(source)||!source.includes('MINI_APP_INFO'))throw Error('Invalid HTML');const blob=new Blob([source],{type:'text/html;charset=utf-8'});const link=document.createElement('a');const objectUrl=URL.createObjectURL(blob);link.href=objectUrl;link.download='wordle.html';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);status.textContent='다운로드를 요청했어요. 저장된 HTML 파일을 열어 주세요.';}catch(e){status.textContent='다운로드하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';}finally{button.disabled=false;}});});})();</script>
 </body>
 </html>
